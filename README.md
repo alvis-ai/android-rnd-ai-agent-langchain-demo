@@ -82,6 +82,16 @@ android-ai-agent jenkins
 android-ai-agent jira
 ```
 
+默认模式为 `mock`，会使用本地规则直接生成演示结果，不依赖真实模型调用。
+
+如果需要切到真实模型：
+
+```bash
+android-ai-agent gerrit --mode live
+android-ai-agent jenkins --mode live
+android-ai-agent jira --mode live
+```
+
 4. 使用 API 模式拉取真实系统数据骨架
 
 ```bash
@@ -95,6 +105,7 @@ android-ai-agent jira --source api --issue AND-2481
 - 当前 demo 以本地样例数据和本地 Markdown 知识库为基础
 - 工作流使用 `LangChain` 的 `ChatPromptTemplate + structured output` 方式组织
 - 已预留 Gerrit API、Jenkins API、Jira API 适配层骨架，可进一步扩展为真实工程版本
+- 支持 `mock` 与 `live` 两种运行模式，方便本地演示与真实模型切换
 
 ## API 适配层
 
@@ -111,6 +122,21 @@ android-ai-agent jira --source api --issue AND-2481
 - Jira：按 `issue key` 读取缺陷单详情
 
 如果 API 未配置，CLI 会直接报错并提示缺失环境变量。
+
+## Mock LLM 模式
+
+为了便于本地演示，项目内置 `mock_llm` 风格的规则化输出模式：
+
+- `mock`：不调用真实模型，直接基于标准化输入和规则模板生成结果
+- `live`：调用 LangChain + OpenAI 输出真实分析结果
+
+推荐本地演示顺序：
+
+```bash
+android-ai-agent gerrit --mode mock
+android-ai-agent jenkins --mode mock
+android-ai-agent jira --mode mock
+```
 
 ## 标准化输出
 
