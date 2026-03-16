@@ -25,8 +25,11 @@ android-rnd-ai-agent-langchain-demo/
 │   └── jira_bug.json
 └── src/
     └── android_rnd_ai_agent/
+        ├── api_clients.py
         ├── __init__.py
         ├── cli.py
+        ├── config.py
+        ├── data_sources.py
         ├── knowledge_base.py
         ├── models.py
         ├── prompts.py
@@ -78,11 +81,34 @@ android-ai-agent jenkins
 android-ai-agent jira
 ```
 
+4. 使用 API 模式拉取真实系统数据骨架
+
+```bash
+android-ai-agent gerrit --source api --change-id I91f1c932demo
+android-ai-agent jenkins --source api --job android-release --build 152
+android-ai-agent jira --source api --issue AND-2481
+```
+
 ## 当前实现说明
 
 - 当前 demo 以本地样例数据和本地 Markdown 知识库为基础
 - 工作流使用 `LangChain` 的 `ChatPromptTemplate + structured output` 方式组织
-- 可继续扩展为接入 Gerrit API、Jenkins API、Jira API 的真实工程版本
+- 已预留 Gerrit API、Jenkins API、Jira API 适配层骨架，可进一步扩展为真实工程版本
+
+## API 适配层
+
+- `config.py`：从环境变量加载 API 配置
+- `api_clients.py`：封装 Gerrit、Jenkins、Jira 的基础 HTTP 请求
+- `data_sources.py`：统一管理 `sample` 与 `api` 两种输入来源
+- `cli.py`：支持在命令行中通过 `--source api` 指定真实系统入口参数
+
+当前 API 模式只提供结构化接入骨架：
+
+- Gerrit：按 `change-id` 读取变更详情
+- Jenkins：按 `job + build` 读取构建日志
+- Jira：按 `issue key` 读取缺陷单详情
+
+如果 API 未配置，CLI 会直接报错并提示缺失环境变量。
 
 ## 可继续扩展
 

@@ -3,7 +3,7 @@ import os
 
 from langchain_openai import ChatOpenAI
 
-from .knowledge_base import read_markdown, read_sample
+from .knowledge_base import read_markdown
 from .models import BugAnalysisReport, BuildTriageReport, ReviewReport
 from .prompts import jira_prompt, jenkins_prompt, review_prompt
 
@@ -14,32 +14,32 @@ def _build_llm():
     return ChatOpenAI(model=model, temperature=temperature)
 
 
-def run_gerrit_review() -> ReviewReport:
+def run_gerrit_review(change_data: str) -> ReviewReport:
     chain = review_prompt() | _build_llm().with_structured_output(ReviewReport)
     return chain.invoke(
         {
             "guidelines": read_markdown("android-code-review-guidelines.md"),
-            "change_data": read_sample("gerrit_change.json"),
+            "change_data": change_data,
         }
     )
 
 
-def run_jenkins_triage() -> BuildTriageReport:
+def run_jenkins_triage(build_log: str) -> BuildTriageReport:
     chain = jenkins_prompt() | _build_llm().with_structured_output(BuildTriageReport)
     return chain.invoke(
         {
             "playbook": read_markdown("jenkins-build-playbook.md"),
-            "build_log": read_sample("jenkins_failed_build.log"),
+            "build_log": build_log,
         }
     )
 
 
-def run_jira_analysis() -> BugAnalysisReport:
+def run_jira_analysis(jira_issue: str) -> BugAnalysisReport:
     chain = jira_prompt() | _build_llm().with_structured_output(BugAnalysisReport)
     return chain.invoke(
         {
             "playbook": read_markdown("jira-bug-triage-playbook.md"),
-            "jira_issue": read_sample("jira_bug.json"),
+            "jira_issue": jira_issue,
         }
     )
 

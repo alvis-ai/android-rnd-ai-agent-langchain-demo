@@ -1,6 +1,6 @@
 import argparse
 
-from .workflows import pretty_print_report, run_gerrit_review, run_jenkins_triage, run_jira_analysis
+from .data_sources import load_gerrit_input, load_jenkins_input, load_jira_input
 
 
 def main() -> None:
@@ -10,14 +10,29 @@ def main() -> None:
         choices=["gerrit", "jenkins", "jira"],
         help="Workflow to run",
     )
+    parser.add_argument(
+        "--source",
+        choices=["sample", "api"],
+        default="sample",
+        help="Use bundled sample data or fetch from external API.",
+    )
+    parser.add_argument("--change-id", help="Gerrit change id for API mode.")
+    parser.add_argument("--job", help="Jenkins job name for API mode.")
+    parser.add_argument("--build", help="Jenkins build number for API mode.")
+    parser.add_argument("--issue", help="Jira issue key for API mode.")
     args = parser.parse_args()
 
+    from .workflows import pretty_print_report, run_gerrit_review, run_jenkins_triage, run_jira_analysis
+
     if args.workflow == "gerrit":
-        print(pretty_print_report(run_gerrit_review()))
+        payload = load_gerrit_input(args.source, change_id=args.change_id)
+        print(pretty_print_report(run_gerrit_review(payload)))
         return
 
     if args.workflow == "jenkins":
-        print(pretty_print_report(run_jenkins_triage()))
+        payload = load_jenkins_input(args.source, job_name=args.job, build_number=args.build)
+        print(pretty_print_report(run_jenkins_triage(payload)))
         return
 
-    print(pretty_print_report(run_jira_analysis()))
+    payload = load_jira_input(args.source, issue_key=args.issue)
+    print(pretty_print_report(run_jira_analysis(payload)))
