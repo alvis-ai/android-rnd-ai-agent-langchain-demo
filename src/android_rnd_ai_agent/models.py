@@ -1,6 +1,41 @@
 from pydantic import BaseModel, Field
 
 
+class NormalizedGerritInput(BaseModel):
+    change_id: str = Field(description="Gerrit change identifier.")
+    title: str = Field(description="Change title.")
+    branch: str = Field(description="Target branch.")
+    owner: str = Field(description="Change owner.")
+    project: str = Field(description="Project name.")
+    status: str = Field(description="Change status.")
+    files: list[str] = Field(description="Changed files.")
+    summary: str = Field(description="Short summary of the change.")
+    diff_notes: list[str] = Field(description="Relevant diff highlights.")
+    labels: list[str] = Field(description="Relevant label summary.")
+
+
+class NormalizedJenkinsInput(BaseModel):
+    job_name: str = Field(description="Jenkins job name.")
+    build_number: str = Field(description="Build number.")
+    failure_type: str = Field(description="Classified failure type.")
+    failed_task: str = Field(description="Detected failed task or build stage.")
+    error_lines: list[str] = Field(description="Important error lines extracted from the log.")
+    suspected_modules: list[str] = Field(description="Modules or files likely related to the failure.")
+    troubleshooting_context: list[str] = Field(description="Short context lines from the build log.")
+
+
+class NormalizedJiraInput(BaseModel):
+    issue_key: str = Field(description="Jira issue key.")
+    title: str = Field(description="Issue title.")
+    severity: str = Field(description="Severity or priority.")
+    status: str = Field(description="Issue status.")
+    versions: list[str] = Field(description="Affected versions.")
+    module: str = Field(description="Affected module.")
+    description: str = Field(description="Issue description.")
+    logs: list[str] = Field(description="Relevant log excerpts.")
+    related_changes: list[str] = Field(description="Related Gerrit changes or commits.")
+
+
 class ReviewReport(BaseModel):
     summary: str = Field(description="High-level summary of the code review.")
     risk_modules: list[str] = Field(description="Modules or files that deserve special attention.")

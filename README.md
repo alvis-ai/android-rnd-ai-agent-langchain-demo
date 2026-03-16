@@ -32,6 +32,7 @@ android-rnd-ai-agent-langchain-demo/
         ├── data_sources.py
         ├── knowledge_base.py
         ├── models.py
+        ├── normalizers.py
         ├── prompts.py
         └── workflows.py
 ```
@@ -99,7 +100,8 @@ android-ai-agent jira --source api --issue AND-2481
 
 - `config.py`：从环境变量加载 API 配置
 - `api_clients.py`：封装 Gerrit、Jenkins、Jira 的基础 HTTP 请求
-- `data_sources.py`：统一管理 `sample` 与 `api` 两种输入来源
+- `normalizers.py`：将系统原始返回清洗成统一字段结构
+- `data_sources.py`：统一管理 `sample` 与 `api` 两种输入来源，并输出标准化后的数据
 - `cli.py`：支持在命令行中通过 `--source api` 指定真实系统入口参数
 
 当前 API 模式只提供结构化接入骨架：
@@ -109,6 +111,16 @@ android-ai-agent jira --source api --issue AND-2481
 - Jira：按 `issue key` 读取缺陷单详情
 
 如果 API 未配置，CLI 会直接报错并提示缺失环境变量。
+
+## 标准化输出
+
+为避免不同系统返回格式差异影响 Agent 分析，项目会先将原始数据转换成统一结构：
+
+- Gerrit：`change_id / title / branch / owner / files / summary / diff_notes / labels`
+- Jenkins：`job_name / build_number / failure_type / error_lines / suspected_modules / troubleshooting_context`
+- Jira：`issue_key / title / severity / status / versions / module / description / logs / related_changes`
+
+这样可以让 Prompt、知识库和后续工作流更稳定，也便于后续接入更多平台。
 
 ## 可继续扩展
 

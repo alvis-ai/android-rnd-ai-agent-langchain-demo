@@ -1,7 +1,5 @@
 import argparse
 
-from .data_sources import load_gerrit_input, load_jenkins_input, load_jira_input
-
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Android R&D AI agent demo")
@@ -22,6 +20,7 @@ def main() -> None:
     parser.add_argument("--issue", help="Jira issue key for API mode.")
     args = parser.parse_args()
 
+    from .data_sources import load_gerrit_input, load_jenkins_input, load_jira_input
     from .workflows import pretty_print_report, run_gerrit_review, run_jenkins_triage, run_jira_analysis
 
     if args.workflow == "gerrit":
