@@ -1,0 +1,16 @@
+{
+  "change_id": "I91f1c932demo",
+  "title": "Refactor payment callback handling for order page",
+  "branch": "release/2.8.0",
+  "owner": "android.dev",
+  "files": [
+    "app/src/main/java/com/demo/order/OrderViewModel.kt",
+    "app/src/main/java/com/demo/pay/PaymentRepository.kt"
+  ],
+  "summary": "Move callback parsing into repository and trigger UI refresh through StateFlow.",
+  "diff_notes": [
+    "Replace LiveData postValue with StateFlow update",
+    "Add retry logic for payment callback request",
+    "Touch order refresh and payment result parsing logic"
+  ]
+}

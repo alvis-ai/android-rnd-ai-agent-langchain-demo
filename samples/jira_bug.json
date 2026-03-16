@@ -1,0 +1,15 @@
+{
+  "issue_key": "AND-2481",
+  "title": "Order page sometimes shows stale payment status after retry",
+  "severity": "high",
+  "version": "2.8.0-rc2",
+  "module": "order/payment",
+  "description": "After failed payment and retry, some users still see pending status until page reload.",
+  "logs": [
+    "OrderViewModel refreshOrderStatus skipped because state was null",
+    "Payment callback success but order detail refresh not triggered"
+  ],
+  "related_changes": [
+    "I91f1c932demo"
+  ]
+}
